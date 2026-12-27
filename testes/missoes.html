@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Testes das missões</title><pre id="s"></pre>
+<script src="../lib/blockly.min.js"></script><script src="../lib/blockly-pt-br.js"></script>
+<script type="module">
+import { MISSOES } from '../js/missoes.js'; import { Mundo, sorteador, DT } from '../js/mundo.js'; import { Tapete } from '../js/tapete.js'; import { Programa, verifica } from '../js/interprete.js'; import { conta, python } from '../js/blocos.js';
+const T = new Tapete(1); window.roda = (i, prog, semente, max = 180) => {
+  const M = MISSOES[i], c = M.cria(sorteador(semente)); T.desenha(c.desenho); const m = new Mundo({ ...c, chao: T.cor, semente }), ws = new Blockly.Workspace(); Blockly.serialization.workspaces.load(prog, ws);
+  const v = verifica(ws), P = new Programa(ws, m); let e = null; try { while (!m.fim && m.t < max && !(P.fim && m.tParado > 1.5)) { P.tique(); } } catch (x) { e = x.message; }
+  const r = { fim: m.fim, t: +m.t.toFixed(1), blocos: conta(ws), desafio: M.desafio[1](m), batidas: m.batidas, bat: m.baterias, pos: [m.r.x, m.r.y, m.r.a * 57.3].map(x => +x.toFixed(1)), v: v?.msg, e, dados: JSON.stringify(m.dados).slice(0, 120), py: python(ws) }; ws.dispose(); return r;
+};
+window.nomes = MISSOES.map(m => m.nome); window.tudo = (i, S) => S.map(s => window.roda(i, MISSOES[i].solucao, s)); window.meta = MISSOES.map(m => [m.meta, m.metaSolucao]); window.inicial = i => window.roda(i, MISSOES[i].inicial, 1, 60); window.pronto = true;
+</script>

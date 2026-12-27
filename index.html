@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Blokito, laboratório maker</title>
+<meta name="description" content="Programe um carrinho de robótica com blocos: sensores, repetições, decisões e funções em um laboratório maker 3D.">
+<meta name="theme-color" content="#1b2433">
+<link rel="icon" href="recursos/icone.svg" type="image/svg+xml">
+<link rel="preload" href="recursos/fontes/russo-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body class="em-carga">
+<canvas id="cena" aria-label="Laboratório maker em 3D com o carrinho Blokito"></canvas>
+<canvas id="risco" hidden></canvas>
+
+<div id="carga"><div class="logo-carga">BLOKITO</div><div class="trilho"><i></i></div><p id="carga-msg" role="status">Ligando o laboratório</p></div>
+
+<main id="casa" class="tela" hidden>
+  <div id="pilha"></div>
+</main>
+
+<section id="mapa" class="tela folha" hidden aria-label="Missões">
+  <header><button class="ico" data-ir="casa" data-i="voltar" aria-label="Voltar"></button><h1>Missões</h1><span id="total" class="selo"></span></header>
+  <div id="capitulos"></div>
+</section>
+
+<section id="garagem" class="tela" hidden aria-label="Garagem">
+  <button class="ico solto" data-ir="casa" data-i="voltar" aria-label="Voltar"></button>
+  <div class="gaveta"><h1>Garagem</h1><div id="tintas" role="radiogroup" aria-label="Pintura"></div></div>
+</section>
+
+<section id="oficina" class="tela" hidden>
+  <div id="palco"></div>
+  <header id="placa"><button class="ico" id="sair" data-i="voltar" aria-label="Voltar"></button><div class="missao"><b id="m-nome"></b><span id="m-alvo"></span></div></header>
+  <ul id="metas" aria-label="Estrelas da missão"></ul>
+  <div id="cameras" class="grupo" role="group" aria-label="Câmera"></div>
+  <div id="painel" aria-label="Sensores do Blokito"></div>
+  <div id="vars"></div>
+  <div id="fala" role="status" hidden><i></i><p></p><button class="ico mini" data-i="fechar" aria-label="Fechar"></button></div>
+  <div id="ferramentas" hidden></div>
+  <div id="alca" hidden><button data-i="girar" id="o-gira">Girar</button><button data-i="lixo" id="o-tira">Tirar</button></div>
+  <div id="controles"><button id="camera1" class="ico grande" aria-label="Trocar câmera" title="Trocar câmera"></button><button id="passo" class="ico grande" data-i="passo" aria-label="Um bloco por vez" title="Um bloco por vez"></button><button id="rodar"><span></span><b>Rodar</b></button><button id="ritmo" class="ico grande" aria-label="Velocidade da simulação" title="Velocidade da simulação">1x</button></div>
+  <div id="editor">
+    <div class="barra"><div class="abas" role="tablist"><button role="tab" id="aba-b" aria-selected="true">Blocos</button><button role="tab" id="aba-p" aria-selected="false">Python</button></div><span id="contagem" class="selo"></span><span class="mola"></span><button class="ico" id="dica" data-i="dica" aria-label="Dica" title="Dica"></button><button class="ico" id="desfaz" data-i="desfaz" aria-label="Desfazer" title="Desfazer"></button><button class="ico" id="refaz" data-i="refaz" aria-label="Refazer" title="Refazer"></button><button class="ico" id="mais" data-i="mais" aria-label="Mais opções" title="Mais opções" aria-haspopup="menu"></button></div>
+    <div id="blocos"></div><pre id="python" hidden tabindex="0"></pre>
+    <div id="menu" role="menu" hidden></div>
+  </div>
+  <div id="cartao" hidden role="dialog" aria-modal="true" aria-labelledby="c-t"></div>
+</section>
+
+<dialog id="pergunta"><form method="dialog"><label for="p-v" id="p-t"></label><input id="p-v" autocomplete="off" maxlength="24"><div><button value="nao" type="submit" formnovalidate>Cancelar</button><button value="sim" class="forte">Pronto</button></div></form></dialog>
+<input type="file" id="arquivo" accept=".blokito,.json,application/json" hidden>
+<noscript>O Blokito precisa de JavaScript para funcionar.</noscript>
+<script src="lib/blockly.min.js"></script><script src="lib/blockly-pt-br.js"></script>
+<script type="module" src="js/principal.js"></script>
+</body>
+</html>
