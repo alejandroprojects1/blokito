@@ -33,4 +33,7 @@ sys.path.insert(0, L + '/..'); from hdr import le
 h = le(H); h2, w2 = h.shape[:2]; W, A = 1536, 768; D = 6.4      # vista da janela, vista do centro da sala olhando para −x (mesma conta do Blender, com giro de 118°)
 x, y = np.meshgrid(np.linspace(-9.5, 9.5, W), np.linspace(6.05, -3.45, A)); fi = np.arctan2(x, -D) + np.deg2rad(118); el = np.arctan2(y, np.hypot(x, D)); u = ((.5 - fi / (2 * np.pi)) % 1) * w2; v = (.5 - el / np.pi) * h2
 u0, v0 = np.floor(u).astype(int), np.clip(np.floor(v).astype(int), 0, h2 - 2); fu, fv = (u - u0)[..., None], (v - v0)[..., None]; g_ = lambda a, b: h[b, a % w2]
-o = (g_(u0, v0) * (1 - fu) + g_(u0 + 1, v0) * fu) * (1 - fv) + (g_(u0, v0 + 1) * (1 - fu) + g_(u0 + 1, v0 + 1) * fu) * fv; KF = float(np.percentile(o, 98)); grava(srgb(np.clip(o / KF, 0, 1)), 'fora', 76); json.dump({'k': K, 'kf': min(3.2, KF * 2.4)}, open(R + '/luz.json', 'w')); print('kf', KF)
+o = (g_(u0, v0) * (1 - fu) + g_(u0 + 1, v0) * fu) * (1 - fv) + (g_(u0, v0 + 1) * (1 - fu) + g_(u0 + 1, v0 + 1) * fu) * fv; KF = float(np.percentile(o, 98))
+for cx, cy in ((858, 448), (1345, 448)):                        # apaga duas placas laranja do muro, copiando o vizinho
+    m = np.clip(1.6 - np.hypot(np.arange(-22, 23)[None], np.arange(-22, 23)[:, None]) / 14, 0, 1)[..., None]; r = (slice(cy - 22, cy + 23), slice(cx - 22, cx + 23)); o[r] = o[r] * (1 - m) + o[r[0], cx + 24:cx + 69] * m
+grava(srgb(np.clip(o / KF, 0, 1)), 'fora', 76); json.dump({'k': K, 'kf': min(3.2, KF * 2.4)}, open(R + '/luz.json', 'w')); print('kf', KF)

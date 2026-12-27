@@ -9,6 +9,8 @@
 <link rel="icon" href="recursos/icone.svg" type="image/svg+xml">
 <link rel="preload" href="recursos/fontes/russo-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/estilo.css">
+<link rel="modulepreload" href="lib/three.js"><link rel="modulepreload" href="js/cena.js"><link rel="modulepreload" href="js/carro3d.js"><link rel="modulepreload" href="js/objetos3d.js"><link rel="modulepreload" href="js/mundo.js"><link rel="modulepreload" href="js/tapete.js"><link rel="modulepreload" href="js/interprete.js"><link rel="modulepreload" href="js/blocos.js"><link rel="modulepreload" href="js/missoes.js"><link rel="modulepreload" href="js/som.js">
+<link rel="preload" href="recursos/sala.glb" as="fetch" crossorigin><link rel="preload" href="recursos/carro.glb" as="fetch" crossorigin>
 </head>
 <body class="em-carga">
 <canvas id="cena" aria-label="Laboratório maker em 3D com o carrinho Blokito"></canvas>
@@ -52,7 +54,7 @@
 <dialog id="pergunta"><form method="dialog"><label for="p-v" id="p-t"></label><input id="p-v" autocomplete="off" maxlength="24"><div><button value="nao" type="submit" formnovalidate>Cancelar</button><button value="sim" class="forte">Pronto</button></div></form></dialog>
 <input type="file" id="arquivo" accept=".blokito,.json,application/json" hidden>
 <noscript>O Blokito precisa de JavaScript para funcionar.</noscript>
-<script src="lib/blockly.min.js"></script><script src="lib/blockly-pt-br.js"></script>
+<script defer src="lib/blockly.min.js"></script><script defer src="lib/blockly-pt-br.js"></script>
 <script type="module" src="js/principal.js"></script>
 </body>
 </html>

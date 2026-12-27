@@ -58,6 +58,10 @@ Object.assign(B.Msg, {
   PROCEDURES_DEFNORETURN_TITLE: 'função', PROCEDURES_DEFRETURN_TITLE: 'função', PROCEDURES_DEFNORETURN_PROCEDURE: 'minha função', PROCEDURES_DEFRETURN_PROCEDURE: 'meu cálculo', PROCEDURES_DEFNORETURN_COMMENT: '', PROCEDURES_DEFRETURN_COMMENT: '', PROCEDURES_BEFORE_PARAMS: 'recebe:', PROCEDURES_CALL_BEFORE_PARAMS: 'com:',
   VARIABLES_SET: 'guardar em %1 o valor %2', MATH_CHANGE_TITLE: 'somar em %1 o valor %2', VARIABLES_DEFAULT_NAME: 'pontos', NEW_VARIABLE: 'Criar variável'
 });
+// números com vírgula, como se escreve em português
+const FN = B.FieldNumber.prototype, confere = FN.doClassValidation_, lido = FN.getText_, comVirgula = v => String(v).replace('.', ',');
+FN.doClassValidation_ = function (v) { return confere.call(this, typeof v === 'string' ? v.trim().replace(',', '.') : v); }; FN.getText_ = function () { return lido.call(this) ?? comVirgula(this.getValue()); }; FN.getEditorText_ = comVirgula;
+for (const n of ['blockComment', 'blockDisable', 'blockHelp', 'blockInline', 'blockCollapseExpand', 'collapseWorkspace', 'expandWorkspace']) if (B.ContextMenuRegistry.registry.getItem(n)) B.ContextMenuRegistry.registry.unregister(n);
 const escuro = (h, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 const estilos = Object.fromEntries(Object.entries(CORES).map(([k, c]) => [k, { colourPrimary: c, colourSecondary: escuro(c, .86), colourTertiary: escuro(c, .78) }]));
 Object.assign(estilos, { inicio: { ...estilos.inicio, hat: 'cap' }, math_blocks: estilos.contas, variable_blocks: estilos.vari, variable_dynamic_blocks: estilos.vari, procedure_blocks: estilos.fun });
@@ -100,7 +104,7 @@ export const fila = L => L.reduceRight((d, b) => ({ ...b, ...(d && { next: { blo
 export const programa = (L, extras = []) => ({ blocks: { languageVersion: 0, blocks: [{ ...J('b_inicio', { d: fila(L) || undefined }), x: 40, y: 40, deletable: false }, ...extras] } });
 
 // ---------- tradução para Python ----------
-const OPP = { '=': '==', e: 'and', ou: 'or' }, id = s => (s || 'x').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').replace(/^(\d)/, '_$1') || 'x';
+const OPP = { '=': '==', e: 'and', ou: 'or' }, id = s => (s || 'x').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').replace(/^(\d)/, '_$1').replace(/^(and|as|def|if|in|is|not|or|for|from|while|pass|return|del|try|with|else|elif|import|global)$/, '$1_') || 'x', menos = t => /^\d+(\.\d+)?$/.test(t) ? '-' + t : `-(${t})`;
 export function python(ws) {
   const v = (b, n, vazio = '...') => { const q = b.getInputTargetBlock(n); return q ? ex(q) : vazio; }, par = (b, n) => { const q = b.getInputTargetBlock(n), t = q ? ex(q) : '...'; return q && /^(b_conta|b_compara|b_logica)$/.test(q.type) ? `(${t})` : t; }, F = (b, n) => b.getFieldValue(n);
   const ex = b => { switch (b.type) {
@@ -110,13 +114,13 @@ export function python(ws) {
     case 'procedures_callreturn': return `${id(b.getProcedureCall())}(${b.arguments_.map((_, i) => v(b, 'ARG' + i)).join(', ')})`; } return '...'; };
   const corpo = (b, r) => { const L = []; if (!b) return [r + 'pass']; for (; b; b = b.getNextBlock()) L.push(...st(b, r)); return L; }, R = '    ';
   const st = (b, r) => { const f = n => F(b, n), dentro = n => corpo(b.getInputTargetBlock(n), r + R); switch (b.type) {
-    case 'b_andar': return [`${r}andar(${f('DIR') === 'tras' ? '-' : ''}${v(b, 'CM')})`]; case 'b_virar': return [`${r}virar_${f('DIR')}(${v(b, 'GR')})`]; case 'b_motores': return [`${r}ligar_motores(${f('DIR') === 'tras' ? '"tras"' : ''})`]; case 'b_curvar': return [`${r}curvar("${f('DIR')}")`]; case 'b_rodas': return [`${r}rodas(${v(b, 'E')}, ${v(b, 'D')})`]; case 'b_parar': return [r + 'parar()']; case 'b_velocidade': return [`${r}velocidade(${v(b, 'V')})`];
+    case 'b_andar': return [`${r}andar(${f('DIR') === 'tras' ? menos(v(b, 'CM')) : v(b, 'CM')})`]; case 'b_virar': return [`${r}virar_${f('DIR')}(${v(b, 'GR')})`]; case 'b_motores': return [`${r}ligar_motores(${f('DIR') === 'tras' ? '"tras"' : ''})`]; case 'b_curvar': return [`${r}curvar("${f('DIR')}")`]; case 'b_rodas': return [`${r}rodas(${v(b, 'E')}, ${v(b, 'D')})`]; case 'b_parar': return [r + 'parar()']; case 'b_velocidade': return [`${r}velocidade(${v(b, 'V')})`];
     case 'b_repete': return [`${r}for i in range(${v(b, 'N')}):`, ...dentro('FAZ')]; case 'b_sempre': return [r + 'while True:', ...dentro('FAZ')]; case 'b_ate': return [`${r}while not ${par(b, 'SE')}:`, ...dentro('FAZ')];
     case 'b_se': return [`${r}if ${v(b, 'SE')}:`, ...dentro('FAZ')]; case 'b_senao': return [`${r}if ${v(b, 'SE')}:`, ...dentro('FAZ'), r + 'else:', ...dentro('NAO')];
     case 'b_espera': return [`${r}esperar(${v(b, 'S')})`]; case 'b_espera_ate': return [`${r}while not ${par(b, 'SE')}:`, r + R + 'pass']; case 'b_zera': return [r + 'zerar_cronometro()'];
     case 'b_farol': return [`${r}farois(${f('LIGA') === 'sim' ? 'True' : 'False'})`]; case 'b_led': return [`${r}luzes("${f('COR')}")`]; case 'b_buzina': return [r + 'buzinar()']; case 'b_nota': return [`${r}nota(${f('NOTA')})`]; case 'b_mostra': return [`${r}mostrar(${v(b, 'V')})`];
     case 'variables_set': return [`${r}${id(b.getField('VAR').getText())} = ${v(b, 'VALUE')}`]; case 'math_change': return [`${r}${id(b.getField('VAR').getText())} += ${v(b, 'DELTA')}`]; case 'procedures_callnoreturn': return [`${r}${id(b.getProcedureCall())}(${b.arguments_.map((_, i) => v(b, 'ARG' + i)).join(', ')})`]; } return []; };
   const T = ws.getTopBlocks(true), S = ['from blokito import *', '']; if (ws.getAllBlocks(false).some(b => b.type === 'b_sorteio')) S.splice(1, 0, 'from random import randint');
-  for (const d of T.filter(b => b.type.startsWith('procedures_def'))) { S.push(`def ${id(d.getProcedureDef()[0])}(${d.getProcedureDef()[1].map(id).join(', ')}):`); const c = d.getInputTargetBlock('STACK'); if (c || d.type === 'procedures_defnoreturn') S.push(...corpo(c, R)); if (d.type === 'procedures_defreturn') S.push(`${R}return ${v(d, 'RETURN')}`); S.push(''); }
+  for (const d of T.filter(b => b.type.startsWith('procedures_def'))) { S.push(`def ${id(d.getProcedureDef()[0])}(${d.getProcedureDef()[1].map(id).join(', ')}):`); const muda = [...new Set(d.getDescendants(false).filter(b => /^(variables_set|math_change)$/.test(b.type)).map(b => id(b.getField('VAR').getText())))].filter(n => !d.getProcedureDef()[1].map(id).includes(n)); if (muda.length) S.push(`${R}global ${muda.join(', ')}`); const c = d.getInputTargetBlock('STACK'); if (c || d.type === 'procedures_defnoreturn') S.push(...corpo(c, R)); if (d.type === 'procedures_defreturn') S.push(`${R}return ${v(d, 'RETURN')}`); S.push(''); }
   const i = T.find(b => b.type === 'b_inicio'); if (i?.getNextBlock()) S.push(...corpo(i.getNextBlock(), '')); return S.join('\n');
 }

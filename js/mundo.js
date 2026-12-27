@@ -52,7 +52,7 @@ export class Mundo {
     this.r = { x: inicio.x, y: inicio.y, a: inicio.a || 0 };
     this.vE = this.vD = this.alvoE = this.alvoD = 0; this.giroE = this.giroD = 0; this.vel = 50; this.cmd = null;
     this.objetos = objetos.map((o, i) => ({ id: i, a: 0, ...o })); this.t = 0; this.crono = 0; this.tBateu = -9; this.batidas = 0; this.andou = 0; this.baterias = 0;
-    this.farol = false; this.led = null; this.tela = null; this.eventos = []; this.fim = null; this.tParado = 0; this.trava = 0; this.usou = {}; this.dados = {};
+    this.farol = false; this.led = null; this.tela = null; this.eventos = []; this.fim = null; this.tParado = 0; this.tImovel = 0; this.trava = 0; this.usou = {}; this.dados = {};
     this.muros = [[MESA.L / 2 + 5, 0, 10, MESA.A + 20], [-MESA.L / 2 - 5, 0, 10, MESA.A + 20], [0, MESA.A / 2 + 5, MESA.L + 20, 10], [0, -MESA.A / 2 - 5, MESA.L + 20, 10]].map(([x, y, w, h]) => ({ x, y, w, h, a: 0, fixo: true, muro: true, tipo: 'muro' }));
   }
   // ---------- comandos ----------
@@ -83,7 +83,7 @@ export class Mundo {
   // ---------- passo ----------
   corpo() { const m = (CARRO.frente + CARRO.tras) / 2, [x, y] = this.emMundo(m, 0); return { x, y, a: this.r.a, w: CARRO.frente - CARRO.tras, h: CARRO.meia * 2 }; }
   passo(dt = DT) {
-    const r = this.r, c = this.cmd; this.t += dt; this.crono += dt; const ax = r.x, ay = r.y; let ds = 0, da = 0;
+    const r = this.r, c = this.cmd; this.t += dt; this.crono += dt; const ax = r.x, ay = r.y, aa = r.a; let ds = 0, da = 0;
     if (c) {
       const giro = c.tipo === 'virar', braco = CARRO.bitola / 2, lim = this.emCm(Math.max(8, Math.abs(this.vel))) * (giro ? .55 : 1), resta = giro ? c.resta * braco : c.resta;
       c.v = Math.min(lim, c.v + ACEL * dt, Math.sqrt(2 * ACEL * resta) + .4); const p = Math.min(c.v * dt, resta);
@@ -96,7 +96,7 @@ export class Mundo {
     r.a += da / 2; r.x += Math.cos(r.a) * ds; r.y += Math.sin(r.a) * ds; r.a += da / 2;
     this.giroE += this.vE * dt / CARRO.raioRoda; this.giroD += this.vD * dt / CARRO.raioRoda;
     this.colisoes();
-    const real = Math.hypot(r.x - ax, r.y - ay); this.andou += real;
+    const real = Math.hypot(r.x - ax, r.y - ay); this.andou += real; this.tImovel = real < Math.abs(ds) * .12 + 5e-4 && Math.abs(r.a - aa) < 1e-4 ? this.tImovel + dt : 0;   // empurrando a parede sem sair do lugar
     if (c && c.tipo === 'andar' && Math.abs(ds) > 1e-4) { this.trava = real < Math.abs(ds) * .35 ? this.trava + dt : 0; if (this.trava > .5) { this.trava = 0; this.parar(); this.eventos.push({ t: 'preso' }); } }
     this.tParado = this.velocidade() < .1 && !this.cmd ? this.tParado + dt : 0;
     for (const o of this.objetos) {

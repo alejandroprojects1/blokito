@@ -1,9 +1,10 @@
 // Sons feitos na hora com Web Audio: motor, buzina, notas e avisos. Nenhum arquivo de áudio.
 let A, G, motor, ligado = true;
 export function acorda() {
-  if (A) { if (A.state === 'suspended') A.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; A = new C(); G = A.createGain(); G.gain.value = ligado ? .8 : 0; const cp = A.createDynamicsCompressor(); G.connect(cp).connect(A.destination);
+  if (A) { if (A.state !== 'running') A.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; A = new C(); G = A.createGain(); G.gain.value = ligado ? .8 : 0; const cp = A.createDynamicsCompressor(); G.connect(cp).connect(A.destination);
   const f = A.createBiquadFilter(), g = A.createGain(); f.type = 'lowpass'; f.frequency.value = 500; f.Q.value = 2; g.gain.value = 0; f.connect(g).connect(G); const o = ['sawtooth', 'square', 'triangle'].map((t, i) => { const q = A.createOscillator(), v = A.createGain(); q.type = t; q.frequency.value = 50; v.gain.value = [.35, .12, .5][i]; q.connect(v).connect(f); q.start(); return q; }); motor = { f, g, o };
 }
+export function pausa(v) { if (A && ligado) v ? A.suspend() : A.resume(); }   // aba escondida não faz barulho
 export function volume(v) { ligado = v; if (G) G.gain.setTargetAtTime(v ? .8 : 0, A.currentTime, .03); }
 export function giraMotor(e, d) {
   if (!motor) return; const v = (Math.abs(e) + Math.abs(d)) / 100, t = A.currentTime; motor.g.gain.setTargetAtTime(v > .01 ? .035 + v * .05 : 0, t, .05); motor.f.frequency.setTargetAtTime(260 + v * 900, t, .06); const b = 46 + v * 92; motor.o[0].frequency.setTargetAtTime(b, t, .06); motor.o[1].frequency.setTargetAtTime(b * 3.02 + Math.abs(e - d), t, .06); motor.o[2].frequency.setTargetAtTime(b * 6.01, t, .06);

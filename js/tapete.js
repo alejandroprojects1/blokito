@@ -1,6 +1,7 @@
 // Desenha o tapete da arena em duas camadas: a bonita (textura 3D) e a do sensor (o que o carrinho lê).
 import { MESA } from './mundo.js';
 export const TINTA = { vermelho: '#e5322d', amarelo: '#ffc400', verde: '#17a34a', azul: '#1769e8', preto: '#0d0f12', branco: '#fbfbf8' };
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r = 0) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };   // navegadores antigos
 const FUNDO = '#58666f', SENSOR = '#5a6670';
 export function suaviza(P, fecha = false, n = 14) {      // Catmull-Rom → polilinha
   const q = [], N = P.length, g = i => fecha ? P[(i + N) % N] : P[Math.max(0, Math.min(N - 1, i))];
@@ -55,9 +56,12 @@ class Pincel {
   dobra(x, y, a, lado, cor = '#fff') {           // seta de curva impressa sobre uma faixa colorida
     if (this.sensor) return; const c = this.c, s = lado === 'esquerda' ? 1 : -1; c.save(); c.translate(x, y); c.rotate(a); c.scale(1, s); c.strokeStyle = c.fillStyle = cor; c.lineWidth = 1.5; c.lineCap = 'butt'; c.beginPath(); c.moveTo(-3, -3.6); c.lineTo(-.6, -3.6); c.quadraticCurveTo(1, -3.6, 1, -1.6); c.lineTo(1, 1.4); c.stroke(); c.beginPath(); c.moveTo(-1.5, 1); c.lineTo(3.5, 1); c.lineTo(1, 4.6); c.fill(); c.restore();
   }
+  limpo() {                     // a mesa sem nenhum desenho, usada pela borracha
+    if (!this.padrao) { const k = document.createElement('canvas'); k.width = this.c.canvas.width; k.height = this.c.canvas.height; new Pincel(k, this.S, false).base(); this.padrao = this.c.createPattern(k, 'no-repeat'); this.padrao.setTransform(new DOMMatrix([1 / this.S, 0, 0, -1 / this.S, -MESA.L / 2, MESA.A / 2])); } return this.padrao;
+  }
   traco(T) {                    // traço livre do modo livre: {cor, w, P}
     const c = this.c; c.save(); if (T.P.length < 2) T = { ...T, P: [T.P[0], [T.P[0][0] + .01, T.P[0][1]]] }; this.caminho(T.P);
-    if (T.cor === 'borracha') { c.strokeStyle = this.sensor ? SENSOR : FUNDO; c.lineWidth = T.w; c.stroke(); } else { c.strokeStyle = TINTA[T.cor]; c.lineWidth = T.w; c.stroke(); } c.restore();
+    if (T.cor === 'borracha') { c.strokeStyle = this.sensor ? SENSOR : this.limpo(); c.lineWidth = T.w; c.stroke(); } else { c.strokeStyle = TINTA[T.cor]; c.lineWidth = T.w; c.stroke(); } c.restore();
   }
 }
 export class Tapete {
@@ -68,7 +72,7 @@ export class Tapete {
   desenha(fn, tracos = []) {
     this.fn = fn; this.tracos = tracos; for (const p of [this.bonito, this.sensor]) { p.c.globalAlpha = 1; p.base(); if (fn) fn(p); this.pintaTracos(p); p.moldura(); } this.le();
   }
-  pintaTracos(p) { for (const T of this.tracos) { if (T.cor === 'preto' && T.w < 5) p.traco({ ...T, cor: 'branco', w: T.w + 7 }); } for (const T of this.tracos) p.traco(T); }
+  pintaTracos(p) { const G = [[]]; for (const T of this.tracos) T.cor === 'borracha' ? G.push([T], []) : G.at(-1).push(T); for (const g of G) { for (const T of g) if (T.cor === 'preto' && T.w < 5) p.traco({ ...T, cor: 'branco', w: T.w + 7 }); for (const T of g) p.traco(T); } }
   le() { this.px = this.sensor.c.getImageData(0, 0, this.cs.width, this.cs.height).data; this.versao++; }
   cor = (x, y) => { const i = Math.floor((x + MESA.L / 2) * this.s), j = Math.floor((MESA.A / 2 - y) * this.s); if (i < 0 || j < 0 || i >= this.cs.width || j >= this.cs.height) return [90, 102, 112]; const k = (j * this.cs.width + i) * 4; return [this.px[k], this.px[k + 1], this.px[k + 2]]; };
 }

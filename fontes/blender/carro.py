@@ -145,7 +145,7 @@ for s in (-1, 1):
     cano('haste_retro', [(2.7, s*5.5, 8.7), (3.0, s*6.4, 9.0)], .13, 'preto'); caixa('retro', (3.05, s*6.75, 9.35), (.55, 1.0, 1.3), 'grafite', .2, 3)
     caixa('macaneta', (-2.9, s*5.68, 7.35), (1.2, .22, .34), 'metal', .08)
     o = caixa('friso', (.1, s*5.62, 4.0), (6.4, .3, .5), 'pintura2', .12)
-    texto('numero', '01', 3.1, base((.35, s*5.655, 5.95), (-s, 0, 0), (0, -.1*0, 1)), 'branco', .04)
+    texto('numero', '01', 2.9, base((-1.15, s*5.655, 6.0), (-s, 0, 0), (0, -.1*0, 1)), 'branco', .04)
 # faixa e tomada de ar do capô
 zcap = lambda x: 8.7+(8.35-8.7)*(x-2.6)/3.9 if x < 6.5 else 8.35+(7.75-8.35)*(x-6.5)/3.6
 for s in (-1, 1):
