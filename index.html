@@ -9,7 +9,7 @@
 <link rel="icon" href="recursos/icone.svg" type="image/svg+xml">
 <link rel="preload" href="recursos/fontes/russo-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/estilo.css">
-<link rel="modulepreload" href="lib/three.js"><link rel="modulepreload" href="js/cena.js"><link rel="modulepreload" href="js/carro3d.js"><link rel="modulepreload" href="js/objetos3d.js"><link rel="modulepreload" href="js/mundo.js"><link rel="modulepreload" href="js/tapete.js"><link rel="modulepreload" href="js/interprete.js"><link rel="modulepreload" href="js/blocos.js"><link rel="modulepreload" href="js/cenario3d.js"><link rel="modulepreload" href="js/missoes.js"><link rel="modulepreload" href="js/missoes/base.js"><link rel="modulepreload" href="js/missoes/partida.js"><link rel="modulepreload" href="js/missoes/luz.js"><link rel="modulepreload" href="js/missoes/morcego.js"><link rel="modulepreload" href="js/missoes/cores.js"><link rel="modulepreload" href="js/missoes/linha.js"><link rel="modulepreload" href="js/missoes/memoria.js"><link rel="modulepreload" href="js/missoes/engenharia.js"><link rel="modulepreload" href="js/missoes/olimpiada.js"><link rel="modulepreload" href="js/piloto.js"><link rel="modulepreload" href="js/fases.js"><link rel="modulepreload" href="js/competicao.js"><link rel="modulepreload" href="js/som.js">
+<link rel="modulepreload" href="lib/three.js"><link rel="modulepreload" href="js/cena.js"><link rel="modulepreload" href="js/carro3d.js"><link rel="modulepreload" href="js/objetos3d.js"><link rel="modulepreload" href="js/mundo.js"><link rel="modulepreload" href="js/tapete.js"><link rel="modulepreload" href="js/interprete.js"><link rel="modulepreload" href="js/blocos.js"><link rel="modulepreload" href="js/cenario3d.js"><link rel="modulepreload" href="js/missoes.js"><link rel="modulepreload" href="js/missoes/base.js"><link rel="modulepreload" href="js/missoes/partida.js"><link rel="modulepreload" href="js/missoes/luz.js"><link rel="modulepreload" href="js/missoes/morcego.js"><link rel="modulepreload" href="js/missoes/cores.js"><link rel="modulepreload" href="js/missoes/linha.js"><link rel="modulepreload" href="js/missoes/memoria.js"><link rel="modulepreload" href="js/missoes/engenharia.js"><link rel="modulepreload" href="js/missoes/olimpiada.js"><link rel="modulepreload" href="js/piloto.js"><link rel="modulepreload" href="js/fases.js"><link rel="modulepreload" href="js/competicao.js"><link rel="modulepreload" href="js/ranking.js"><link rel="modulepreload" href="js/tela-ranking.js"><link rel="modulepreload" href="js/filtro.js"><link rel="modulepreload" href="js/som.js">
 <link rel="preload" href="recursos/sala.glb" as="fetch" crossorigin><link rel="preload" href="recursos/carro.glb" as="fetch" crossorigin>
 </head>
 <body class="em-carga">
@@ -24,7 +24,7 @@
 
 <section id="mapa" class="tela folha" hidden aria-label="Missões">
   <header><button class="ico" data-ir="casa" data-i="voltar" aria-label="Voltar"></button><h1>Missões</h1><span id="total" class="selo"></span></header>
-  <button id="competir" data-i="relogio" hidden><span><b>Competição</b>Um programa atrás do outro, contra o tempo. Você tem 3 vidas.</span><em></em></button>
+  <div id="disputa" hidden><button id="competir" data-i="relogio"><span><b>Competição</b>Um programa atrás do outro, contra o tempo. Você tem 3 vidas.</span><em></em></button><button id="ver-ranking" data-i="trofeu"><b>Ranking</b></button></div>
   <nav id="categorias" role="tablist" aria-label="Categorias"></nav>
   <div id="capitulos" role="tabpanel"></div>
 </section>
@@ -32,6 +32,14 @@
 <section id="garagem" class="tela" hidden aria-label="Garagem">
   <button class="ico solto" data-ir="casa" data-i="voltar" aria-label="Voltar"></button>
   <div class="gaveta"><h1>Garagem</h1><div id="tintas" role="radiogroup" aria-label="Pintura"></div></div>
+</section>
+
+<section id="ranking" class="tela folha" hidden aria-label="Ranking">
+  <header><button class="ico" data-ir="piloto" data-i="voltar" aria-label="Voltar"></button><h1>Ranking</h1><span id="r-vivo" class="selo" role="status"></span><button id="r-jogar" data-i="relogio"><b>Competir</b></button></header>
+  <nav id="r-turmas" role="tablist" aria-label="Turmas" hidden></nav>
+  <p id="r-msg" hidden></p>
+  <div id="r-corpo"><div id="podio" aria-label="Pódio"></div><ol id="r-lista" hidden></ol></div>
+  <a id="r-prof" href="professor.html">Área do professor</a>
 </section>
 
 <section id="oficina" class="tela" hidden>

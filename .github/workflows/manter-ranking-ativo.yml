@@ -1,0 +1,23 @@
+# O Supabase gratuito pausa o projeto depois de 7 dias sem uso.
+# Este robô consulta o ranking duas vezes por semana para ele continuar no ar, inclusive nas férias.
+# O GitHub desliga robôs de repositórios sem mudanças há 60 dias: se acontecer, ligue de novo na aba Actions.
+name: Manter ranking ativo
+on:
+  schedule:
+    - cron: '41 13 * * 2,5'   # terças e sextas, 10h41 (horário de Brasília)
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consultar o ranking
+        run: |
+          URL=$(grep -oP "url: '\K[^']*" js/ranking.js | head -1)
+          CHAVE=$(grep -oP "chave: '\K[^']*" js/ranking.js | head -1)
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$URL/rest/v1/blokito_turmas?select=nome&limit=1" -H "apikey: $CHAVE")
+          echo "Resposta do Supabase: $STATUS"
+          if [ "$STATUS" = "404" ]; then echo "O arquivo supabase/ranking.sql ainda não foi executado no Supabase."; exit 0; fi
+          test "$STATUS" = "200"

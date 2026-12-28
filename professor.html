@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Blokito: área do professor</title>
+<link rel="icon" href="recursos/icone.svg">
+<link rel="stylesheet" href="css/professor.css">
+</head>
+<body>
+<header><a href="./#ranking" aria-label="Voltar ao ranking"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a><h1>Área do professor</h1><button id="sair" hidden>Sair</button></header>
+<main>
+  <form id="entrar" hidden>
+    <h2>Entrar</h2>
+    <p>Use o e-mail e a senha do seu usuário no Supabase.</p>
+    <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
+    <label>Senha<input id="senha" type="password" autocomplete="current-password" required></label>
+    <p id="erro" role="alert" hidden></p>
+    <button class="forte">Entrar</button>
+  </form>
+  <section id="painel" hidden>
+    <nav id="turmas" aria-label="Turmas"></nav>
+    <div id="acoes"><button data-a="turma">Mudar o nome da turma</button><button data-a="planilha">Baixar planilha</button><button data-a="zerar" class="perigo">Zerar pontos</button><button data-a="apagar" class="perigo">Apagar turma</button></div>
+    <p id="aviso" role="status"></p>
+    <table><thead><tr><th>Lugar</th><th>Nome</th><th>Pontos</th><th>Programas</th><th>Partidas</th><th>Última vez</th><th></th></tr></thead><tbody id="alunos"></tbody></table>
+  </section>
+  <p id="espera">Abrindo.</p>
+</main>
+<dialog id="pergunta"><form method="dialog"><h2></h2><p></p><input maxlength="24" autocomplete="off"><div><button type="button" value="nao">Cancelar</button><button value="sim" class="forte">Salvar</button></div></form></dialog>
+<noscript>Esta página precisa de JavaScript.</noscript>
+<script type="module" src="js/professor.js"></script>
+</body>
+</html>
