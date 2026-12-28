@@ -5,6 +5,8 @@ export const CARRO = { frente: 13.6, tras: -12.6, meia: 9.2, bitola: 15, raioRod
 export const DT = 1 / 120;
 export const COR_NOME = { vermelho: 'vermelho', amarelo: 'amarelo', verde: 'verde', azul: 'azul', preto: 'preto', branco: 'branco', nada: 'nenhuma' };
 const ALCANCE = 200, ACEL = 130;
+// placas que acendem no chão: a cor que o sensor lê em cima delas
+const LUZ_CHAO = { vermelho: [229, 50, 45], amarelo: [255, 196, 0], verde: [23, 163, 74], azul: [23, 105, 232], branco: [251, 251, 248] };
 export const graus = a => a * Math.PI / 180;
 export function sorteador(s) { let a = (s * 2654435761) >>> 0 || 1; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -52,6 +54,7 @@ export class Mundo {
     this.r = { x: inicio.x, y: inicio.y, a: inicio.a || 0 };
     this.vE = this.vD = this.alvoE = this.alvoD = 0; this.giroE = this.giroD = 0; this.vel = 50; this.cmd = null;
     this.objetos = objetos.map((o, i) => ({ id: i, a: 0, ...o })); this.t = 0; this.crono = 0; this.tBateu = -9; this.batidas = 0; this.andou = 0; this.baterias = 0;
+    this.pisos = this.objetos.filter(o => o.tipo === 'placa'); this.bolas = this.objetos.filter(o => o.tipo === 'bola'); this.acabou = false;   // acabou: o programa chegou ao último bloco
     this.farol = false; this.led = null; this.tela = null; this.eventos = []; this.fim = null; this.tParado = 0; this.tImovel = 0; this.trava = 0; this.usou = {}; this.dados = {};
     this.muros = [[MESA.L / 2 + 5, 0, 10, MESA.A + 20], [-MESA.L / 2 - 5, 0, 10, MESA.A + 20], [0, MESA.A / 2 + 5, MESA.L + 20, 10], [0, -MESA.A / 2 - 5, MESA.L + 20, 10]].map(([x, y, w, h]) => ({ x, y, w, h, a: 0, fixo: true, muro: true, tipo: 'muro' }));
   }
@@ -70,8 +73,9 @@ export class Mundo {
     for (const k of [-9, -4.5, 0, 4.5, 9]) { const a = this.r.a + da + graus(k), dx = Math.cos(a), dy = Math.sin(a); for (const o of S) { const t = raio(ox, oy, dx, dy, o); if (t < d) d = t; } }
     return Math.round(d * 10) / 10;
   }
+  piso(x, y) { for (const o of this.pisos) if (LUZ_CHAO[o.cor] && Math.abs(x - o.x) < o.w / 2 && Math.abs(y - o.y) < o.h / 2) return LUZ_CHAO[o.cor]; return this.chao(x, y); }
   amostra(ly, raio = .5) {
-    let R = 0, G = 0, B = 0; for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const [x, y] = this.emMundo(CARRO.sensorX + i * raio, ly + j * raio), c = this.chao(x, y); R += c[0]; G += c[1]; B += c[2]; }
+    let R = 0, G = 0, B = 0; for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const [x, y] = this.emMundo(CARRO.sensorX + i * raio, ly + j * raio), c = this.piso(x, y); R += c[0]; G += c[1]; B += c[2]; }
     return [R / 5, G / 5, B / 5];
   }
   lado(l) { return l === 'esquerda' ? CARRO.sensorY : l === 'direita' ? -CARRO.sensorY : 0; }
@@ -95,7 +99,9 @@ export class Mundo {
     }
     r.a += da / 2; r.x += Math.cos(r.a) * ds; r.y += Math.sin(r.a) * ds; r.a += da / 2;
     this.giroE += this.vE * dt / CARRO.raioRoda; this.giroD += this.vD * dt / CARRO.raioRoda;
+    for (const o of this.bolas) { o.x0 = o.x; o.y0 = o.y; o.x += (o.vx || 0) * dt; o.y += (o.vy || 0) * dt; }
     this.colisoes();
+    for (const o of this.bolas) { const k = Math.exp(-.55 * dt) / dt; o.vx = (o.x - o.x0) * k; o.vy = (o.y - o.y0) * k; if (Math.hypot(o.vx, o.vy) < .6) o.vx = o.vy = 0; }   // a bola continua rolando depois do empurrão
     const real = Math.hypot(r.x - ax, r.y - ay); this.andou += real; this.tImovel = real < Math.abs(ds) * .12 + 5e-4 && Math.abs(r.a - aa) < 1e-4 ? this.tImovel + dt : 0;   // empurrando a parede sem sair do lugar
     if (c && c.tipo === 'andar' && Math.abs(ds) > 1e-4) { this.trava = real < Math.abs(ds) * .35 ? this.trava + dt : 0; if (this.trava > .5) { this.trava = 0; this.parar(); this.eventos.push({ t: 'preso' }); } }
     this.tParado = this.velocidade() < .1 && !this.cmd ? this.tParado + dt : 0;

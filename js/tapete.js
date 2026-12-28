@@ -39,6 +39,7 @@ class Pincel {
   pista(P, { fecha = false } = {}) {            // linha preta sobre faixa branca
     const c = this.c; c.save(); this.caminho(P, fecha); c.strokeStyle = TINTA.branco; c.lineWidth = 9.5; c.stroke(); c.strokeStyle = TINTA.preto; c.lineWidth = 2.6; c.stroke(); c.restore();
   }
+  risca(P) { const c = this.c; c.save(); this.caminho(P); c.strokeStyle = TINTA.preto; c.lineWidth = 2.6; c.stroke(); c.restore(); }      // só o preto: emenda as linhas de um cruzamento
   faixa(x, y, w, h, cor, a = 0) { const c = this.c; c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = TINTA[cor]; c.fillRect(-w / 2, -h / 2, w, h); c.restore(); }
   vaga(x, y, { a = 0, w = 34, h = 26, cor = '#ffc400', t = 'P' } = {}) {
     if (this.sensor) return; const c = this.c; c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(20,28,36,.55)'; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 3); c.fill(); c.save(); c.clip();
@@ -52,6 +53,13 @@ class Pincel {
     if (this.sensor) return; const c = this.c, q = 2.6; c.save(); c.translate(x, y); c.rotate(a); c.beginPath(); c.rect(-w / 2, -h / 2, w, h); c.clip(); c.fillStyle = '#fff'; c.fillRect(-w / 2, -h / 2, w, h); c.fillStyle = '#14181d'; for (let i = 0; i * q < w; i++) for (let j = 0; j * q < h; j++) if ((i + j) % 2) c.fillRect(-w / 2 + i * q, -h / 2 + j * q, q, q); c.restore();
   }
   anel(x, y, r, w = 3) { const c = this.c; if (!this.sensor) { c.fillStyle = 'rgba(255,255,255,.10)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } c.strokeStyle = TINTA.branco; c.lineWidth = w + 3; c.beginPath(); c.arc(x, y, r + w / 2, 0, 7); c.stroke(); c.strokeStyle = TINTA.preto; c.lineWidth = w; c.beginPath(); c.arc(x, y, r + w / 2, 0, 7); c.stroke(); }
+  // só decoração: o sensor não vê
+  guia(P, { fecha = false, cor = 'rgba(255,255,255,.7)', w = 1, traco = [4, 3] } = {}) { if (this.sensor) return; const c = this.c; c.save(); c.lineCap = 'butt'; c.setLineDash(traco); this.caminho(P, fecha); c.strokeStyle = cor; c.lineWidth = w; c.stroke(); c.restore(); }
+  chapa(x, y, w, h, cor, { a = 0, r = 3, borda } = {}) { if (this.sensor) return; const c = this.c; c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = cor; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, r); c.fill(); if (borda) { c.strokeStyle = borda; c.lineWidth = .7; c.stroke(); } c.restore(); }
+  disco(x, y, r, cor, borda) { if (this.sensor) return; const c = this.c; c.save(); c.fillStyle = cor; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); if (borda) { c.strokeStyle = borda; c.lineWidth = .8; c.stroke(); } c.restore(); }
+  zebra(x, y, w = 20, h = 26, a = 0) { if (this.sensor) return; const c = this.c; c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = '#f5f7f4'; for (let k = -h / 2 + 1.6; k < h / 2 - 1; k += 4.6) c.fillRect(-w / 2, k, w, 2.6); c.restore(); }
+  petala(P, cor) { if (this.sensor) return; const c = this.c; c.save(); this.caminho(P, true); c.globalAlpha = .55; c.fillStyle = cor; c.fill(); c.globalAlpha = 1; c.strokeStyle = '#fff'; c.lineWidth = .8; c.setLineDash([3, 2]); c.stroke(); c.restore(); }
+  risco(x, y, t, cor) { if (this.sensor) return; const c = this.c; c.save(); c.strokeStyle = cor; c.lineWidth = 3.4; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x - t, y - t * s); c.lineTo(x + t, y + t * s); c.stroke(); } c.restore(); }      // o X do mapa
   seta(x, y, a, cor = 'rgba(255,255,255,.8)', t = 1) { if (this.sensor) return; const c = this.c; c.save(); c.translate(x, y); c.rotate(a); c.scale(t, t); c.fillStyle = cor; c.beginPath(); for (const [i, p] of [[-5, 1.2], [1, 1.2], [1, 3.6], [6, 0], [1, -3.6], [1, -1.2], [-5, -1.2]].entries()) i ? c.lineTo(...p) : c.moveTo(...p); c.fill(); c.restore(); }
   dobra(x, y, a, lado, cor = '#fff') {           // seta de curva impressa sobre uma faixa colorida
     if (this.sensor) return; const c = this.c, s = lado === 'esquerda' ? 1 : -1; c.save(); c.translate(x, y); c.rotate(a); c.scale(1, s); c.strokeStyle = c.fillStyle = cor; c.lineWidth = 1.5; c.lineCap = 'butt'; c.beginPath(); c.moveTo(-3, -3.6); c.lineTo(-.6, -3.6); c.quadraticCurveTo(1, -3.6, 1, -1.6); c.lineTo(1, 1.4); c.stroke(); c.beginPath(); c.moveTo(-1.5, 1); c.lineTo(3.5, 1); c.lineTo(1, 4.6); c.fill(); c.restore();

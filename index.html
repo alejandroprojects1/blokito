@@ -9,7 +9,7 @@
 <link rel="icon" href="recursos/icone.svg" type="image/svg+xml">
 <link rel="preload" href="recursos/fontes/russo-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/estilo.css">
-<link rel="modulepreload" href="lib/three.js"><link rel="modulepreload" href="js/cena.js"><link rel="modulepreload" href="js/carro3d.js"><link rel="modulepreload" href="js/objetos3d.js"><link rel="modulepreload" href="js/mundo.js"><link rel="modulepreload" href="js/tapete.js"><link rel="modulepreload" href="js/interprete.js"><link rel="modulepreload" href="js/blocos.js"><link rel="modulepreload" href="js/missoes.js"><link rel="modulepreload" href="js/som.js">
+<link rel="modulepreload" href="lib/three.js"><link rel="modulepreload" href="js/cena.js"><link rel="modulepreload" href="js/carro3d.js"><link rel="modulepreload" href="js/objetos3d.js"><link rel="modulepreload" href="js/mundo.js"><link rel="modulepreload" href="js/tapete.js"><link rel="modulepreload" href="js/interprete.js"><link rel="modulepreload" href="js/blocos.js"><link rel="modulepreload" href="js/cenario3d.js"><link rel="modulepreload" href="js/missoes.js"><link rel="modulepreload" href="js/missoes/base.js"><link rel="modulepreload" href="js/missoes/partida.js"><link rel="modulepreload" href="js/missoes/luz.js"><link rel="modulepreload" href="js/missoes/morcego.js"><link rel="modulepreload" href="js/missoes/cores.js"><link rel="modulepreload" href="js/missoes/linha.js"><link rel="modulepreload" href="js/missoes/memoria.js"><link rel="modulepreload" href="js/missoes/engenharia.js"><link rel="modulepreload" href="js/missoes/olimpiada.js"><link rel="modulepreload" href="js/som.js">
 <link rel="preload" href="recursos/sala.glb" as="fetch" crossorigin><link rel="preload" href="recursos/carro.glb" as="fetch" crossorigin>
 </head>
 <body class="em-carga">
@@ -24,7 +24,8 @@
 
 <section id="mapa" class="tela folha" hidden aria-label="Missões">
   <header><button class="ico" data-ir="casa" data-i="voltar" aria-label="Voltar"></button><h1>Missões</h1><span id="total" class="selo"></span></header>
-  <div id="capitulos"></div>
+  <nav id="categorias" role="tablist" aria-label="Categorias"></nav>
+  <div id="capitulos" role="tabpanel"></div>
 </section>
 
 <section id="garagem" class="tela" hidden aria-label="Garagem">

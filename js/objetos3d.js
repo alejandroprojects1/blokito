@@ -1,5 +1,6 @@
 // Peças que ficam na mesa: caixas, paredes, latas, cones, baterias, cancela, casas e bandeiras.
 import * as T from '../lib/three.js';
+import { CRIA, anima } from './cenario3d.js';
 let R; const M = {};
 const st = (c, r = .55, m = 0, x = {}) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...x });
 export async function preparaObjetos(loader, tx) {
@@ -25,12 +26,14 @@ export function criaObjeto(o) {
   if (o.tipo === 'bandeira') { g.add(mesh(new T.CylinderGeometry(2.6, 3, 1, 24), M.grafite, [0, .5, 0]), mesh(new T.CylinderGeometry(.28, .28, 26, 12), M.metal, [0, 13, 0]), mesh(new T.SphereGeometry(.6, 16, 12), M.amarelo, [0, 26.2, 0])); const p = mesh(new T.PlaneGeometry(13, 7.5, 14, 4), M.xadrez, [0, 21.6, 0]); p.geometry.translate(6.7, 0, 0); g.add(p, contato(6, 6, .5)); g.userData.pano = p; g.userData.base = p.geometry.attributes.position.array.slice(); }
   if (o.tipo === 'casa') { const c = ['#ff8a5c', '#5cc8ff', '#c08bff'][o.cor % 3]; g.add(mesh(caixaRed(o.w, 9, o.h, .5), M.madeira2, [0, 4.5, 0])); const f = new T.Shape([[-o.w / 2 - 1.2, 0], [o.w / 2 + 1.2, 0], [0, 7]].map(p => new T.Vector2(...p))), t = new T.ExtrudeGeometry(f, { depth: o.h + 1.6, bevelEnabled: true, bevelSize: .25, bevelThickness: .25, bevelSegments: 2 }); t.translate(0, 8.9, -o.h / 2 - .8); g.add(mesh(uvMundo(t, 26), so(st(c, .7, 0, { map: M.madeira.map })))); const s = Math.sign(o.y > 0 ? 1 : -1), jan = so(st('#ffe9a8', .4, 0, { emissive: '#ffcf5e', emissiveIntensity: .1 })); const dz = (o.lado ?? 1) * (o.h / 2 + .1); g.add(mesh(caixaRed(3.4, 6, .5, .2), M.grafite, [-3, 3, dz]), mesh(caixaRed(4, 3.4, .5, .2), jan, [3.4, 5, dz]), contato(o.w, o.h)); g.userData.jan = jan; }
   if (o.tipo === 'cancela') { for (const s of [-1, 1]) g.add(mesh(caixaRed(4.4, a, 4, .5), s > 0 ? M.amarelo : M.grafite, [0, a / 2, s * 15.5]), Object.assign(contato(5, 5), {})); g.children[1].position.z = -15.5; g.children[3].position.z = 15.5; const br = new T.Group(); br.position.set(0, a - 2.4, 15.5); for (let k = 0; k < 9; k++) br.add(mesh(caixaRed(1.2, 1.8, 3.5, .2), k % 2 ? M.branco : M.vermelho, [0, 0, -1.5 - 3.5 * k])); br.add(mesh(new T.CylinderGeometry(1.5, 1.5, 3, 24).rotateZ(Math.PI / 2), M.metal, [0, 0, 0])); const lz = mesh(new T.SphereGeometry(1, 16, 12), so(st('#ff3322', .3, 0, { emissive: '#ff3322', emissiveIntensity: 3 })), [0, a + .8, 15.5]); g.add(br, lz); g.userData.braco = br; g.userData.luz = lz; }
+  CRIA[o.tipo]?.(o, g, { M, st, so, mesh, uvMundo, caixaRed, contato });
   return g;
 }
-export function animaObjeto(g, t, dt = .016) {
+export function animaObjeto(g, t, dt = .016, m) {
   const o = g.userData.o, u = g.userData; g.position.set(o.x, 0, -o.y); g.rotation.y = o.a + (o.r && o.giro ? o.giro * .2 : 0);
   if (u.gira) { u.gira.rotation.y = t * 1.6; u.gira.position.y = 2.6 + Math.sin(t * 2.4 + o.id) * .7; u.anel.scale.setScalar(1 + .12 * Math.sin(t * 3)); if (o.sumiu) { u.some = (u.some ?? 0) + dt * 3; u.gira.position.y += u.some * 26; u.gira.scale.setScalar(Math.max(0, 1 - u.some)); u.anel.material.opacity = Math.max(0, .8 - u.some); if (u.some > 1) g.visible = false; } }
   if (u.pano) { const p = u.pano.geometry.attributes.position, b = u.base; for (let i = 0; i < p.count; i++) { const x = b[i * 3]; p.setZ(i, Math.sin(t * 5 - x * .7) * .09 * x); } p.needsUpdate = true; }
   if (u.braco) { u.braco.rotation.x = -(o.aberta || 0) * 1.35 * -1; const v = (o.aberta || 0) > .6 ? '#2bff6a' : '#ff3322'; u.luz.material.color.set(v); u.luz.material.emissive.set(v); }
   if (u.jan) u.jan.emissiveIntensity = u.aceso ? 3 : .1;
+  anima(g, o, t, dt, m);
 }

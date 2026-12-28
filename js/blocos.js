@@ -94,14 +94,14 @@ class Categoria extends B.ToolboxCategory {          // ícone redondo colorido 
 B.registry.register(B.registry.Type.TOOLBOX_ITEM, B.ToolboxCategory.registrationName, Categoria, true);
 export function funcoesDoMenu(ws) {
   const L = [{ kind: 'block', type: 'procedures_defnoreturn', fields: { NAME: 'minha função' } }, { kind: 'block', type: 'procedures_defreturn', fields: { NAME: 'meu cálculo' } }], [sem, com] = B.Procedures.allProcedures(ws);
-  for (const [lista, tipo] of [[sem, 'procedures_callnoreturn'], [com, 'procedures_callreturn']]) for (const [name, params] of lista) L.push({ kind: 'block', type: tipo, extraState: { name, params } }); return L;
+  for (const [lista, tipo] of [[sem, 'procedures_callnoreturn'], [com, 'procedures_callreturn']]) for (const [name, params] of lista) L.push({ kind: 'block', type: tipo, extraState: { name, params }, inputs: Object.fromEntries(params.map((_, i) => ['ARG' + i, num('N', 1).N])) }); return L;
 }
 export const conta = ws => ws.getAllBlocks(false).filter(b => !b.isShadow() && !b.isInsertionMarker() && b.isEnabled() && b.type !== 'b_inicio').length;
 
 // ---------- atalhos para montar programas em JSON (missões e testes) ----------
 export const J = (type, { f, i, d, x } = {}) => ({ type, ...(f && { fields: f }), ...(i && { inputs: Object.fromEntries(Object.entries(i).map(([k, v]) => [k, typeof v === 'number' ? { shadow: { type: 'math_number', fields: { NUM: v } } } : { block: Array.isArray(v) ? fila(v) : v }])) }), ...(x && { extraState: x }), ...(d && { next: { block: d } }) });
 export const fila = L => L.reduceRight((d, b) => ({ ...b, ...(d && { next: { block: d } }) }), null);
-export const programa = (L, extras = []) => ({ blocks: { languageVersion: 0, blocks: [{ ...J('b_inicio', { d: fila(L) || undefined }), x: 40, y: 40, deletable: false }, ...extras] } });
+export const programa = (L, extras = [], variaveis = {}) => ({ blocks: { languageVersion: 0, blocks: [{ ...J('b_inicio', { d: fila(L) || undefined }), x: 40, y: 40, deletable: false }, ...extras] }, ...(Object.keys(variaveis).length && { variables: Object.entries(variaveis).map(([id, name]) => ({ id, name })) }) });
 
 // ---------- tradução para Python ----------
 const OPP = { '=': '==', e: 'and', ou: 'or' }, id = s => (s || 'x').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').replace(/^(\d)/, '_$1').replace(/^(and|as|def|if|in|is|not|or|for|from|while|pass|return|del|try|with|else|elif|import|global)$/, '$1_') || 'x', menos = t => /^\d+(\.\d+)?$/.test(t) ? '-' + t : `-(${t})`;

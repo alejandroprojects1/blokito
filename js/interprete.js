@@ -18,7 +18,7 @@ export class Programa {
       case 'b_compara': { const a = (yield* this.num(b, 'A')), c = (yield* this.num(b, 'B')), o = f('OP'); return o === '<' ? a < c : o === '>' ? a > c : Math.abs(a - c) < 1e-9; }
       case 'b_logica': return f('OP') === 'e' ? (yield* this.bool(b, 'A')) && (yield* this.bool(b, 'B')) : (yield* this.bool(b, 'A')) || (yield* this.bool(b, 'B')); case 'b_nao': return !(yield* this.bool(b, 'A'));
       case 'b_conta': { const a = (yield* this.num(b, 'A')), c = (yield* this.num(b, 'B')); return { '+': a + c, '-': a - c, '*': a * c, '/': c ? a / c : 0 }[f('OP')]; }
-      case 'b_sorteio': { let a = Math.round((yield* this.num(b, 'A'))), c = Math.round((yield* this.num(b, 'B'))); if (a > c) [a, c] = [c, a]; return a + Math.floor(m.sorte() * (c - a + 1)); }
+      case 'b_sorteio': { m.usou.sorteio = m.t; let a = Math.round((yield* this.num(b, 'A'))), c = Math.round((yield* this.num(b, 'B'))); if (a > c) [a, c] = [c, a]; return a + Math.floor(m.sorte() * (c - a + 1)); }
       case 'procedures_callreturn': return (yield* this.chama(b)) ?? 0;
     } return 0;
   }
@@ -39,8 +39,8 @@ export class Programa {
       case 'b_sempre': while (!this.fim) { yield* dentro('FAZ'); yield 0; } return; case 'b_ate': while (!this.fim && !(yield* this.bool(b, 'SE'))) { yield* dentro('FAZ'); yield 0; } return;
       case 'b_se': if ((yield* this.bool(b, 'SE'))) yield* dentro('FAZ'); return; case 'b_senao': yield* dentro((yield* this.bool(b, 'SE')) ? 'FAZ' : 'NAO'); return;
       case 'b_espera': { const t = m.t + (yield* this.num(b, 'S')) - 1e-6; while (m.t < t && !this.fim) yield 0; return; } case 'b_espera_ate': while (!this.fim && !(yield* this.bool(b, 'SE'))) yield 0; return; case 'b_zera': m.crono = 0; return;
-      case 'b_farol': m.farol = f('LIGA') === 'sim'; return; case 'b_led': m.led = f('COR'); return; case 'b_buzina': m.eventos.push({ t: 'buzina' }); m.dados.buzina = m.t; { const t = m.t + .35; while (m.t < t && !this.fim) yield 0; } return;
-      case 'b_nota': m.eventos.push({ t: 'nota', f: Number(f('NOTA')) }); { const t = m.t + .32; while (m.t < t && !this.fim) yield 0; } return; case 'b_mostra': { const q = b.getInputTargetBlock('V'), v = q ? yield* this.ex(q) : ''; m.tela = v === true ? 'sim' : v === false ? 'não' : typeof v === 'number' ? String(Math.round(v * 10) / 10).replace('.', ',') : String(v); m.eventos.push({ t: 'tela' }); return; }
+      case 'b_farol': m.farol = f('LIGA') === 'sim'; return; case 'b_led': m.led = f('COR'); return; case 'b_buzina': m.eventos.push({ t: 'buzina' }); m.dados.buzina = m.t; m.dados.buzinas = (m.dados.buzinas || 0) + 1; { const t = m.t + .35; while (m.t < t && !this.fim) yield 0; } return;
+      case 'b_nota': m.eventos.push({ t: 'nota', f: Number(f('NOTA')) }); (m.dados.notas ||= []).push(Number(f('NOTA'))); { const t = m.t + .32; while (m.t < t && !this.fim) yield 0; } return; case 'b_mostra': { const q = b.getInputTargetBlock('V'), v = q ? yield* this.ex(q) : ''; m.tela = v === true ? 'sim' : v === false ? 'não' : typeof v === 'number' ? String(Math.round(v * 10) / 10).replace('.', ',') : String(v); (m.dados.telas ||= []).push({ v: m.tela, t: m.t }); m.eventos.push({ t: 'tela' }); return; }
       case 'variables_set': { const q = b.getInputTargetBlock('VALUE'); this.vars.set(f('VAR'), q ? yield* this.ex(q) : 0); return; } case 'math_change': this.vars.set(f('VAR'), Number(this.vars.get(f('VAR')) ?? 0) + (yield* this.num(b, 'DELTA'))); return; case 'procedures_callnoreturn': yield* this.chama(b); return;
     }
   }
@@ -48,7 +48,7 @@ export class Programa {
   tique() {                             // avança o programa até o próximo instante e o mundo em DT
     if (this.pausado) return false;
     if (!this.fim) for (let n = 0; n < 5000; n++) {
-      if (this.guardado) { this.guardado = null; } else { const r = this.g.next(); if (r.done) { this.fim = true; this.avisa('fim'); break; } if (r.value === 0) break; this.atual = r.value; this.avisa('bloco', r.value); if (this.passoUnico) { this.pausado = true; this.guardado = r.value; this.passoUnico = false; return false; } }
+      if (this.guardado) { this.guardado = null; } else { const r = this.g.next(); if (r.done) { this.fim = this.m.acabou = true; this.avisa('fim'); break; } if (r.value === 0) break; this.atual = r.value; this.avisa('bloco', r.value); if (this.passoUnico) { this.pausado = true; this.guardado = r.value; this.passoUnico = false; return false; } }
     }
     this.m.passo(DT); return true;
   }
