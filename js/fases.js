@@ -1,0 +1,70 @@
+// Fases do modo Piloto. O tabuleiro tem 7 colunas (0 a 6) e 5 linhas (0 a 4), contadas a partir do canto de baixo, à esquerda.
+// inicio: [coluna, linha, lado], com lado 0 = direita, 1 = para cima, 2 = esquerda, 3 = para baixo. Cada quadrado mede 30 cm.
+import { C, D, V, andar, ate, buzinar, chama, conta, funcao, guarda, igual, maior, menor, nao, programa, repete, se, senao, soma, virar } from './missoes/base.js';
+const F = (n = 1) => andar(30 * n), T = (n = 1) => andar(30 * n, 'tras'), ESQ = () => virar('esquerda'), DIR = () => virar('direita'), MEIA = () => virar('direita', 180), BI = buzinar, perto = (l = 'frente') => menor(D(l), 20);
+const par = (name, id) => [{ name, id }];
+
+const passo = [
+  { id: 'passeio', nome: 'Primeiro passeio', alvo: 'Leia de cima para baixo. Um bloco, uma tecla.', dica: 'Cada quadrado do chão mede 30 cm. "Andar para frente 30 cm" é a seta para cima, uma vez.', inicio: [1, 1], programa: programa([F(), F(), ESQ(), F()]) },
+  { id: 'esquinas', nome: 'Duas esquinas', alvo: 'As setas dos lados só giram o Blokito.', dica: 'Virar não sai do lugar. Depois de virar, a frente do Blokito aponta para outro lado.', inicio: [1, 1], programa: programa([F(), DIR(), F(), ESQ(), F(), F(), ESQ(), F()]) },
+  { id: 'quadrados', nome: 'Conte os quadrados', alvo: 'O número diz quantas vezes apertar: 30 cm é 1 quadrado.', dica: '30 cm é 1 quadrado. 60 cm são 2. 90 cm são 3.', inicio: [1, 3], programa: programa([F(3), DIR(), F(2), ESQ(), F()]) },
+  { id: 'espelho', nome: 'De frente para você', alvo: 'A esquerda é a do Blokito, não a sua.', dica: 'Imagine que você está sentado dentro do Blokito. Ou troque a câmera para "Seguir o carrinho".', inicio: [5, 3, 2], programa: programa([F(2), DIR(), F(), ESQ(), F(), ESQ(), F(3)]) },
+  { id: 'buzina', nome: 'Bi-bi', alvo: 'Buzinar também é um comando: barra de espaço.', dica: '180 graus é meia-volta: dois giros de 90.', inicio: [1, 2], programa: programa([BI(), F(2), BI(), BI(), MEIA(), F(), BI()]) },
+  { id: 're', nome: 'Marcha à ré', alvo: '"Para trás" anda sem virar.', dica: 'De ré, o Blokito vai para o lado contrário dos faróis. Use a seta para baixo.', inicio: [2, 2], programa: programa([F(2), ESQ(), T(), DIR(), T(3), BI()]) }
+];
+const novo = [
+  { id: 'tres-vezes', nome: 'Três vezes', alvo: 'O que está dentro do "repetir" acontece várias vezes.', dica: 'Faça tudo o que está dentro, volte para cima e conte mais uma volta.', inicio: [1, 2], programa: programa([repete(3, F()), BI()]) },
+  { id: 'quadra', nome: 'Volta na quadra', alvo: 'Cada volta faz tudo o que está dentro.', dica: 'Uma volta é: andar 2 quadrados e virar. São 4 voltas.', inicio: [2, 1], programa: programa([repete(4, F(2), ESQ())]) },
+  { id: 'escada', nome: 'Escada', alvo: 'Quatro comandos por volta. Não pule nenhum.', dica: 'Só recomece a volta depois do último bloco de dentro.', inicio: [1, 0], programa: programa([repete(3, F(), ESQ(), F(), DIR())]) },
+  { id: 'dentro-e-fora', nome: 'Dentro e fora', alvo: 'O que está fora do "repetir" acontece uma vez só.', dica: 'Veja onde o "repetir" abre e onde ele fecha.', inicio: [0, 3], programa: programa([F(), repete(3, BI(), F()), DIR(), repete(2, F()), BI()]) },
+  { id: 'danca', nome: 'Dois para lá, um para cá', alvo: 'Mesmo com ré, a volta é sempre igual.', dica: 'Em cada volta ele avança 2 e volta 1.', inicio: [1, 2], programa: programa([repete(3, F(2), T(), BI()), ESQ(), F()]) }
+];
+const voltas = [
+  { id: 'dobrado', nome: 'Volta dentro da volta', alvo: 'O "repetir" de dentro termina todas as voltas dele antes de sair.', dica: 'Uma volta de fora é: 2 vezes andar e 1 buzina.', inicio: [0, 2], programa: programa([repete(3, repete(2, F()), BI())]) },
+  { id: 'dois-quadrados', nome: 'Dois quadradinhos', alvo: 'Feche um quadrado inteiro e só então siga.', dica: 'O "repetir 4" desenha o quadrado. O "andar 60" leva até o lugar do próximo.', inicio: [1, 1], programa: programa([repete(2, repete(4, F(), ESQ()), F(2)), BI()]) },
+  { id: 'catavento', nome: 'Catavento', alvo: 'Dois "repetir" dentro de um.', dica: 'Vai 2, volta 2 e vira. Isso acontece 4 vezes.', inicio: [3, 2], programa: programa([repete(4, repete(2, F()), repete(2, T()), DIR())]) },
+  { id: 'serpente', nome: 'Serpente', alvo: 'A mesma volta, longa: leia até o fim antes de repetir.', dica: 'Na ida ela vira à esquerda. Na volta, à direita.', inicio: [2, 0], programa: programa([repete(2, repete(3, F()), ESQ(), F(), ESQ(), repete(3, F()), DIR(), F(), DIR())]) }
+];
+const cores = [
+  { id: 'viu-verde', nome: 'Viu verde?', alvo: 'O "se" só acontece quando a resposta é sim.', dica: 'O sensor lê a cor do quadrado onde o Blokito está. Sem verde, pule o que está dentro do "se".', inicio: [1, 1], cores: { verde: [[3, 1]] }, programa: programa([repete(5, F(), se(C('verde'), ESQ()))]) },
+  { id: 'duas-cores', nome: 'Duas placas', alvo: 'Verde pede um lado, vermelho pede o outro.', dica: 'Em cada volta são duas perguntas, uma depois da outra.', inicio: [0, 1], cores: { verde: [[2, 1]], vermelho: [[2, 3]] }, programa: programa([repete(6, F(), se(C('verde'), ESQ()), se(C('vermelho'), DIR()))]) },
+  { id: 'senao', nome: 'Um ou outro', alvo: 'Com "senão", sempre acontece um dos dois.', dica: 'Azul: buzina. Qualquer outro chão: vira.', inicio: [2, 3], cores: { azul: [[3, 3], [3, 2]] }, programa: programa([repete(5, F(), senao(C('azul'), [BI()], [DIR()]))]) },
+  { id: 'olhe-antes', nome: 'Olhe antes de andar', alvo: 'Agora a pergunta vem primeiro.', dica: 'O Blokito já começa em cima de uma cor. Pergunte antes de andar.', inicio: [1, 3, 1], cores: { verde: [[1, 3], [3, 3], [3, 1]] }, programa: programa([repete(6, se(C('verde'), DIR()), F())]) },
+  { id: 'menos-verde', nome: 'Tudo, menos verde', alvo: '"Não" inverte a resposta.', dica: 'Se o chão é verde, "não vejo verde" é mentira: não buzina.', inicio: [0, 2], cores: { verde: [[2, 2], [5, 2]] }, programa: programa([repete(5, F(), se(nao(C('verde')), BI()))]) },
+  { id: 'tres-caminhos', nome: 'Três caminhos', alvo: 'Uma pergunta dentro da outra.', dica: 'Só pergunte pelo azul se não for vermelho.', inicio: [0, 1], cores: { vermelho: [[2, 1], [3, 3]], azul: [[2, 3], [3, 4]] }, programa: programa([repete(6, F(), senao(C('vermelho'), [ESQ()], [senao(C('azul'), [DIR()], [BI()])]))]) }
+];
+const quando = [
+  { id: 'ate-vermelho', nome: 'Até o vermelho', alvo: 'Ninguém diz quantas voltas são. Olhe o chão.', dica: 'Antes de cada volta, pergunte: já está no vermelho? Se sim, saia da repetição.', inicio: [0, 2], cores: { vermelho: [[5, 2]] }, programa: programa([ate(C('vermelho'), F()), BI()]) },
+  { id: 'pare-perto', nome: 'Pare perto', alvo: 'Distância menor que 20: tem algo no próximo quadrado.', dica: 'A caixa no quadrado vizinho fica a uns 10 cm. Duas casas adiante, já são 40 cm.', inicio: [0, 1], caixas: [[5, 1], [4, 4]], programa: programa([ate(perto(), F()), ESQ(), ate(perto(), F()), BI()]) },
+  { id: 'falso-alarme', nome: 'Alarme falso', alvo: 'O "até que" só pergunta no começo de cada volta.', dica: 'Passar pelo amarelo no meio da volta não para nada. Termine a volta.', inicio: [1, 0], cores: { amarelo: [[3, 1], [4, 3]] }, programa: programa([ate(C('amarelo'), F(), ESQ(), F(), DIR())]) },
+  { id: 'quarto', nome: 'Quarto apertado', alvo: 'Quatro lados, cada um de um tamanho.', dica: 'A borda da mesa também é parede para o sensor.', inicio: [2, 1], caixas: [[5, 1], [4, 4], [1, 3]], programa: programa([repete(4, ate(perto(), F()), ESQ())]) },
+  { id: 'desvia', nome: 'Desvia e segue', alvo: 'Caminho livre: ande. Caixa na frente: vire.', dica: 'Cada volta faz uma coisa só: ou vira, ou anda.', inicio: [1, 1], cores: { verde: [[0, 3]] }, caixas: [[4, 1], [3, 4]], programa: programa([ate(C('verde'), senao(perto(), [ESQ()], [F()])), BI()]) }
+];
+const memoria = [
+  { id: 'caixinha', nome: 'Caixinha de números', alvo: 'A variável guarda um número. Troque o nome pelo valor.', dica: 'Quando "passos" vale 3, "repetir passos vezes" é "repetir 3 vezes".', inicio: [1, 1], programa: programa([guarda('p', 3), repete(V('p'), F()), ESQ(), guarda('p', 2), repete(V('p'), F())], [], { p: 'passos' }) },
+  { id: 'espiral', nome: 'Espiral', alvo: 'O número cresce a cada volta.', dica: '"Somar em lado o valor 1": se era 1, vira 2. Depois 3, depois 4.', inicio: [3, 2], programa: programa([guarda('l', 1), repete(4, repete(V('l'), F()), ESQ(), soma('l', 1))], [], { l: 'lado' }) },
+  { id: 'regressiva', nome: 'Contagem regressiva', alvo: 'O número diminui até chegar a zero.', dica: 'Somar -1 é o mesmo que tirar 1: 3, 2, 1, 0.', inicio: [0, 3], programa: programa([guarda('n', 3), ate(igual(V('n'), 0), repete(V('n'), F()), DIR(), soma('n', -1)), BI()], [], { n: 'n' }) },
+  { id: 'amarelas', nome: 'Conte as amarelas', alvo: 'Só o amarelo aumenta os pontos.', dica: 'Vá contando nos dedos. No fim, buzine esse tanto de vezes.', inicio: [0, 2], cores: { amarelo: [[1, 2], [3, 2], [4, 2]], azul: [[2, 2]] }, programa: programa([guarda('p', 0), repete(5, F(), se(C('amarelo'), soma('p', 1))), repete(V('p'), BI())], [], { p: 'pontos' }) },
+  { id: 'troca', nome: 'Troca-troca', alvo: 'Três caixinhas trocam os valores entre si.', dica: 'Anote em um papel quanto vale cada uma depois de cada linha.', inicio: [1, 1], programa: programa([guarda('a', 1), guarda('b', 3), guarda('c', V('a')), guarda('a', V('b')), guarda('b', V('c')), repete(V('a'), F()), ESQ(), repete(V('b'), F()), ESQ(), repete(conta(V('a'), '-', V('b')), F())], [], { a: 'a', b: 'b', c: 'c' }) }
+];
+const funcoes = [
+  { id: 'apelido', nome: 'Apelido', alvo: 'A função é um nome para vários blocos.', dica: 'Ao ler "degrau", vá até a função, faça tudo e volte.', inicio: [1, 0], programa: programa([chama('degrau'), chama('degrau'), BI()], [funcao('degrau', [F(), ESQ(), F(), DIR()])]) },
+  { id: 'duas-funcoes', nome: 'Duas funções', alvo: 'Cada nome leva para um lugar.', dica: 'Ache a função pelo nome. Quando ela acabar, siga no bloco de baixo de onde você saiu.', inicio: [2, 1], programa: programa([chama('canto'), chama('festa'), chama('canto'), chama('canto'), chama('festa')], [funcao('canto', [F(2), ESQ()]), funcao('festa', [BI(), BI()])]) },
+  { id: 'com-valor', nome: 'Função com valor', alvo: 'O número entra na função pela porta "tamanho".', dica: 'Em "lado com: tamanho 4", dentro da função "tamanho" vale 4.', inicio: [1, 3], programa: programa([chama('lado', ['tamanho'], 4), chama('lado', ['tamanho'], 2), chama('lado', ['tamanho'], 3)], [funcao('lado', [repete(V('t'), F()), DIR()], par('tamanho', 't'))], { t: 'tamanho' }) },
+  { id: 'matrioska', nome: 'Função dentro de função', alvo: 'Uma função pode chamar outra.', dica: 'Termine "pula", volte para "fileira". Termine "fileira", volte para o programa.', inicio: [2, 1], programa: programa([repete(3, chama('fileira'))], [funcao('fileira', [repete(2, chama('pula')), ESQ()]), funcao('pula', [F(), BI()])]) },
+  { id: 'eco', nome: 'Eco', alvo: 'Esta função chama ela mesma, com um número menor.', dica: 'Primeiro ela vai até o fim: 3, 2, 1. Depois volta, e cada uma termina o que faltava.', inicio: [1, 2], programa: programa([chama('eco', ['n'], 3), DIR(), F()], [funcao('eco', [se(maior(V('n'), 0), F(), chama('eco', ['n'], conta(V('n'), '-', 1)), BI())], par('n', 'n'))], { n: 'n' }) }
+];
+const cabeca = [
+  { id: 'sem-mapa', nome: 'Labirinto', alvo: 'Sem marcador: guarde o lugar com os olhos.', dica: 'Tem algo na frente? Olhe a direita do Blokito. Se ela também está fechada, vire à esquerda.', inicio: [0, 0], cores: { verde: [[5, 4]] }, caixas: [[3, 0], [2, 3], [6, 2], [5, 1]], programa: programa([ate(C('verde'), senao(perto(), [senao(perto('direita'), [ESQ()], [DIR()])], [F()]))]) },
+  { id: 'caracol-cor', nome: 'Caracol colorido', alvo: 'Número que diminui e chão que buzina.', dica: 'Cada volta: andar n quadrados, olhar a cor, virar e tirar 1 de n.', inicio: [1, 4], cores: { amarelo: [[5, 1], [3, 2]] }, programa: programa([guarda('n', 4), ate(igual(V('n'), 0), repete(V('n'), F()), se(C('amarelo'), BI()), DIR(), soma('n', -1))], [], { n: 'n' }) },
+  { id: 'entregas', nome: 'Entregas', alvo: 'Função com valor e decisão, tudo junto.', dica: 'Vermelho: duas buzinas. Outro chão: uma. Depois sempre vira.', inicio: [1, 3], cores: { vermelho: [[4, 3], [3, 1]] }, programa: programa([chama('entrega', ['casas'], 3), chama('entrega', ['casas'], 2), repete(2, chama('entrega', ['casas'], 1))], [funcao('entrega', [repete(V('k'), F()), senao(C('vermelho'), [BI(), BI()], [BI()]), DIR()], par('casas', 'k'))], { k: 'casas' }) },
+  { id: 'piloto-chefe', nome: 'Piloto-chefe', alvo: 'Tudo o que você aprendeu em um programa só.', dica: 'Azul vira à direita, os outros à esquerda. O amarelo aumenta os pontos.', inicio: [0, 0], cores: { amarelo: [[2, 0], [4, 2]], azul: [[2, 2], [4, 4]], vermelho: [[6, 4]] }, programa: programa([guarda('p', 0), ate(C('vermelho'), chama('trecho', ['casas'], 2), se(C('amarelo'), soma('p', 1))), repete(V('p'), BI()), MEIA()], [funcao('trecho', [repete(V('k'), F()), senao(C('azul'), [DIR()], [ESQ()])], par('casas', 'k'))], { p: 'pontos', k: 'casas' }) }
+];
+export const TRILHAS = [
+  { nome: 'Passo a passo', ideia: 'ler na ordem', cor: '#2f6df6', icone: 'frente', missoes: passo }, { nome: 'De novo', ideia: 'ler uma repetição', cor: '#f0801a', icone: 'repete', missoes: novo },
+  { nome: 'Volta na volta', ideia: 'uma repetição dentro da outra', cor: '#c98a00', icone: 'voltas', missoes: voltas }, { nome: 'Chão colorido', ideia: 'responder ao "se"', cor: '#7a4fe0', icone: 'se', missoes: cores },
+  { nome: 'Até quando', ideia: 'repetir até acontecer', cor: '#0b9e8a', icone: 'dist', missoes: quando }, { nome: 'Memória', ideia: 'números que mudam', cor: '#c2512b', icone: 'vari', missoes: memoria },
+  { nome: 'Funções', ideia: 'entrar, fazer e voltar', cor: '#5b6b86', icone: 'fun', missoes: funcoes }, { nome: 'De cabeça', ideia: 'tudo junto, sem o marcador', cor: '#e9a100', icone: 'fim', missoes: cabeca, sem: true }
+];
+export const FASES = TRILHAS.flatMap((c, cap) => c.missoes.map(f => ({ ...f, cap, sem: !!c.sem })));
+FASES.forEach((f, i) => { f.n = i + 1; });

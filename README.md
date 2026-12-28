@@ -7,6 +7,7 @@ Um laboratório maker em 3D, no navegador. O Blokito é um carrinho de robótica
 ## O que dá para fazer
 
 - **Missões:** 50 desafios em 8 categorias, do primeiro "andar" até a grande final. Cada um vale 3 estrelas: cumprir a missão, usar poucos blocos e vencer um desafio extra.
+- **Piloto:** o contrário das missões. O aluno lê um programa pronto e dirige o Blokito com as setas, como se fosse o computador. São 40 fases em 8 categorias, com o código em blocos ou em Python. Cada erro apaga uma estrela, marca o bloco certo e explica o motivo.
 - **Modo livre:** todos os blocos liberados. Desenhe a pista com canetas, arraste caixas, cones, latas e paredes, e programe o que quiser.
 - **Garagem:** oito pinturas para o carrinho.
 - **Python:** o mesmo programa aparece escrito em Python ao lado dos blocos.
@@ -23,7 +24,20 @@ Um laboratório maker em 3D, no navegador. O Blokito é um carrinho de robótica
 | Engenharia | 40 a 44 | funções, com e sem valor de entrada |
 | Olimpíada | 45 a 50 | estratégia, juntar tudo |
 
-Um link direto abre uma missão pelo nome ou pelo número: `#circuito` ou `#m29` no fim do endereço. `#livre` leva ao modo livre. O nome é o `id` da missão no código e não muda se a ordem mudar.
+No Piloto: ↑ e ↓ andam um quadrado de 30 cm, ← e → giram 90 graus para o lado do Blokito e a barra de espaço buzina. No celular, os mesmos botões aparecem na tela.
+
+| Categoria do Piloto | Fases | O que se lê |
+|---|---|---|
+| Passo a passo | 1 a 6 | sequência, números, esquerda e direita |
+| De novo | 7 a 11 | repetição |
+| Volta na volta | 12 a 15 | repetição dentro de repetição |
+| Chão colorido | 16 a 21 | "se" e "senão" com o sensor de cor |
+| Até quando | 22 a 26 | "repetir até", cor e distância |
+| Memória | 27 a 31 | variáveis |
+| Funções | 32 a 36 | funções, com valor e que chamam a si mesmas |
+| De cabeça | 37 a 40 | tudo junto, sem marcar o último bloco |
+
+Um link direto abre uma missão pelo nome ou pelo número: `#circuito` ou `#m29` no fim do endereço. `#livre` leva ao modo livre, `#piloto` às fases do Piloto e `#p12` ou `#piloto-dobrado` a uma fase. O nome é o `id` da missão no código e não muda se a ordem mudar.
 
 ## O que fica guardado
 
@@ -36,15 +50,17 @@ Programas e estrelas ficam só no navegador de cada aparelho. Nada é enviado pa
 | `js/missoes/` | uma categoria por arquivo: missões, dicas, metas, pistas e soluções. É a pasta para mudar ou criar missões |
 | `js/missoes/base.js` | peças da mesa, regras prontas e atalhos de blocos usados pelas missões |
 | `js/missoes.js` | ordem das categorias e pistas do modo livre |
+| `js/fases.js` | fases do Piloto: programa, tabuleiro, textos e dicas |
+| `js/piloto.js` | motor do Piloto: descobre a tecla de cada passo e explica os erros |
 | `js/blocos.js` | blocos, cores e tradução para Python |
 | `js/mundo.js` | simulador: rodas, colisões e sensores |
 | `js/interprete.js` | executa os blocos |
 | `js/tapete.js` | desenha as pistas |
 | `js/cena.js`, `js/carro3d.js`, `js/objetos3d.js`, `js/cenario3d.js` | laboratório, carrinho e peças em 3D |
-| `js/principal.js` | telas, editor e modo livre |
+| `js/principal.js` | telas, editor, Piloto e modo livre |
 | `fontes/` | arquivos que geram os modelos 3D no Blender. O jogo não usa essa pasta |
 
-Para testar no computador, abra um servidor simples na pasta (`python3 -m http.server`) e entre em `http://localhost:8000`. Os testes automáticos usam Playwright: `node testes/missoes.mjs` resolve todas as missões em mesas sorteadas e `node testes/interface.mjs` usa o jogo como um aluno.
+Para testar no computador, abra um servidor simples na pasta (`python3 -m http.server`) e entre em `http://localhost:8000`. Os testes automáticos usam Playwright: `node testes/missoes.mjs` resolve todas as missões em mesas sorteadas, `node testes/piloto.mjs` confere as fases do Piloto e `node testes/interface.mjs` usa o jogo como um aluno.
 
 ## Créditos
 

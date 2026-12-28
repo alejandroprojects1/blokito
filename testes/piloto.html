@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Testes do modo Piloto</title>
+<script src="../lib/blockly.min.js"></script><script src="../lib/blockly-pt-br.js"></script>
+<script type="module">
+import { FASES, TRILHAS } from '../js/fases.js'; import { MISSOES } from '../js/missoes.js'; import { ensaia, mesa, enfeita, porque } from '../js/piloto.js'; import { Mundo, DT } from '../js/mundo.js'; import { Tapete } from '../js/tapete.js'; import { Programa, verifica } from '../js/interprete.js'; import { conta, python, pythonLinhas } from '../js/blocos.js';
+const T = new Tapete(1), GIRO = { frente: 'F', tras: 'T', esquerda: 'E', direita: 'D', buzina: 'B' };
+window.confere = i => {
+  const f = FASES[i], ws = new Blockly.Workspace(), ruim = []; Blockly.serialization.workspaces.load(f.programa, ws); T.desenha(mesa(f).desenho); const v = verifica(ws); if (v) ruim.push(v.msg);
+  let L; try { L = ensaia(ws, f, T.cor); } catch (e) { return { ruim: [e.message] }; } const en = enfeita(f, L);
+  if (L.length < 4 || L.length > 26) ruim.push('tamanho ' + L.length); const caixas = (f.caixas || []).map(String); for (const p of L) { const [a, b] = p.casa; if (a < 0 || b < 0 || a > 6 || b > 4) ruim.push('saiu do tabuleiro em ' + p.casa); if (caixas.includes(String(p.casa))) ruim.push('bateu em ' + p.casa); }
+  // o carrinho de verdade, com física e sensores, precisa fazer o mesmo caminho que o ensaio
+  const c = mesa(f, en), m = new Mundo({ ...c, chao: T.cor }), P = new Programa(ws, m), feito = []; m.vel = 100; const an = m.andar.bind(m), vi = m.virar.bind(m); m.andar = cm => { for (let k = 0; k < Math.round(Math.abs(cm) / 30); k++) feito.push(cm < 0 ? 'T' : 'F'); an(cm); }; m.virar = g => { for (let k = 0; k < Math.round(Math.abs(g) / 90); k++) feito.push(g < 0 ? 'D' : 'E'); vi(g); };
+  while (!(P.fim && m.tParado > .3) && m.t < 200) { P.tique(); for (const e of m.eventos.splice(0)) { if (e.t === 'buzina') feito.push('B'); else ruim.push('no carro real: ' + e.t); } }
+  const teclas = L.map(p => GIRO[p.tecla]).join(''), u = L.at(-1).depois; if (feito.join('') !== teclas) ruim.push('o carro real fez ' + feito.join('')); if (Math.hypot(u.x - m.r.x, u.y - m.r.y) > 1.5) ruim.push('parou em outro lugar'); if (m.objetos.some(o => o.mexeu)) ruim.push('derrubou enfeite');
+  // cada passo aponta para um bloco que existe e para uma linha do Python; toda tecla errada tem explicação
+  const linhas = pythonLinhas(ws), falas = new Set(); if (linhas.map(l => l.t).join('\n') !== python(ws)) ruim.push('Python diferente'); L.forEach((p, k) => { if (!ws.getBlockById(p.bloco)) ruim.push('bloco sumiu'); if (linhas.filter(l => l.id === p.bloco).length !== 1) ruim.push('sem linha no Python'); for (const t of Object.keys(GIRO)) if (t !== p.tecla) for (const py of [false, true]) { const x = porque(L, k, t, py); if (!x || /undefined|NaN|null/.test(x)) ruim.push('explicação ruim: ' + x); falas.add(x); } });
+  const cel = Array.from({ length: 5 }, () => Array(7).fill('·')); for (const [k, q] of Object.entries(f.cores || {})) for (const [a, b] of q) cel[b][a] = k[0]; for (const [a, b] of f.caixas || []) cel[b][a] = '#'; const vis = {}; vis[f.inicio.slice(0, 2)] = 'S'; for (const p of L) vis[p.casa] ||= '+'; const mapa = cel.map((l, b) => l.map((x, a) => (vis[[a, b]] || ' ') + x).join(' ')).reverse().join('\n');
+  const r = { ruim: [...new Set(ruim)], teclas, blocos: conta(ws), mapa, falas: [...falas], py: python(ws) }; ws.dispose(); return r;
+};
+const ids = FASES.map(f => f.id); window.nomes = FASES.map(f => f.nome); window.ids = ids; window.geral = [[new Set(ids).size !== ids.length, 'id repetido'], [new Set(nomes).size !== nomes.length, 'nome repetido'], [ids.some(i => MISSOES.some(m => m.id === i)), 'id igual ao de uma missão'], [TRILHAS.length !== 8, 'não são 8 categorias'], [FASES.length !== 40, 'não são 40 fases: ' + FASES.length], [FASES.some(f => !f.alvo || !f.dica), 'fase sem texto']].filter(x => x[0]).map(x => x[1]); window.pronto = true;
+</script>

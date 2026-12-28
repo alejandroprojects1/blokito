@@ -17,7 +17,7 @@ class Pincel {
   texto(t, x, y, tam, cor, { a = 0, f = "'Red Hat Display'", peso = 800, alinha = 'center', op = 1 } = {}) {
     if (this.sensor) return; const c = this.c; c.save(); c.translate(x, y); c.rotate(a); c.scale(1, -1); c.globalAlpha = op; c.font = `${peso} ${tam}px ${f}, sans-serif`; c.textAlign = alinha; c.textBaseline = 'middle'; c.fillStyle = cor; c.fillText(t, 0, 0); c.restore();
   }
-  base() {
+  base(medida = '1 quadrado = 10 cm') {
     const c = this.c, L = MESA.L / 2, A = MESA.A / 2; c.fillStyle = this.sensor ? SENSOR : FUNDO; c.fillRect(-L - 2, -A - 2, MESA.L + 4, MESA.A + 4); if (this.sensor) return;
     const g = c.createRadialGradient(0, 0, 20, 0, 0, 150); g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(8,16,28,.16)'); c.fillStyle = g; c.fillRect(-L, -A, MESA.L, MESA.A);
     for (let x = -110; x <= 110; x += 5) this.reta(x, -A + 5, x, A - 5, x % 20 ? (x % 10 ? .035 : .1) : .2, x % 20 ? .12 : .18);
@@ -25,7 +25,7 @@ class Pincel {
     c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = .3; c.beginPath(); c.roundRect(-L + 5, -A + 5, MESA.L - 10, MESA.A - 10, 1.5); c.stroke();
     for (let x = -115; x <= 115; x++) { const k = (x + 115) % 10 === 0 ? 1.7 : (x + 115) % 5 === 0 ? 1.2 : .7; this.reta(x, -A + 5, x, -A + 5 - k, .6, .1); this.reta(x, A - 5, x, A - 5 + k, .6, .1); if ((x + 115) % 10 === 0 && x > -115 && x < 115) { this.texto(x + 115, x, -A + 2.1, 1.7, '#fff', { op: .75, peso: 600 }); this.texto(x + 115, x, A - 2.1, 1.7, '#fff', { op: .75, peso: 600 }); } }
     for (let y = -75; y <= 75; y++) { const k = (y + 75) % 10 === 0 ? 1.7 : (y + 75) % 5 === 0 ? 1.2 : .7; this.reta(-L + 5, y, -L + 5 - k, y, .6, .1); this.reta(L - 5, y, L - 5 + k, y, .6, .1); if ((y + 75) % 10 === 0 && y > -75 && y < 75) { this.texto(y + 75, -L + 2, y, 1.7, '#fff', { op: .75, peso: 600, a: Math.PI / 2 }); this.texto(y + 75, L - 2, y, 1.7, '#fff', { op: .75, peso: 600, a: Math.PI / 2 }); } }
-    this.texto('BLOKITO', L - 7, -A + 8.6, 4.6, '#fff', { f: "'Russo One'", peso: 400, alinha: 'right', op: .5 }); this.texto('1 quadrado = 10 cm', -L + 7, -A + 8, 2.3, '#fff', { alinha: 'left', peso: 600, op: .55 });
+    this.texto('BLOKITO', L - 7, -A + 8.6, 4.6, '#fff', { f: "'Russo One'", peso: 400, alinha: 'right', op: .5 }); this.texto(medida, -L + 7, -A + 8, 2.3, '#fff', { alinha: 'left', peso: 600, op: .55 });
   }
   reta(x0, y0, x1, y1, op, w) { const c = this.c; c.strokeStyle = `rgba(255,255,255,${op})`; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
   moldura() {                    // sombra suave junto às bordas de madeira
@@ -77,8 +77,8 @@ export class Tapete {
     this.S = S; this.cv = document.createElement('canvas'); this.cv.width = MESA.L * S; this.cv.height = MESA.A * S; this.s = 5; this.cs = document.createElement('canvas'); this.cs.width = MESA.L * this.s; this.cs.height = MESA.A * this.s;
     this.bonito = new Pincel(this.cv, S, false); this.sensor = new Pincel(this.cs, this.s, true); this.tracos = []; this.versao = 0;
   }
-  desenha(fn, tracos = []) {
-    this.fn = fn; this.tracos = tracos; for (const p of [this.bonito, this.sensor]) { p.c.globalAlpha = 1; p.base(); if (fn) fn(p); this.pintaTracos(p); p.moldura(); } this.le();
+  desenha(fn, tracos = [], medida) {
+    this.fn = fn; this.tracos = tracos; for (const p of [this.bonito, this.sensor]) { p.c.globalAlpha = 1; p.base(medida); if (fn) fn(p); this.pintaTracos(p); p.moldura(); } this.le();
   }
   pintaTracos(p) { const G = [[]]; for (const T of this.tracos) T.cor === 'borracha' ? G.push([T], []) : G.at(-1).push(T); for (const g of G) { for (const T of g) if (T.cor === 'preto' && T.w < 5) p.traco({ ...T, cor: 'branco', w: T.w + 7 }); for (const T of g) p.traco(T); } }
   le() { this.px = this.sensor.c.getImageData(0, 0, this.cs.width, this.cs.height).data; this.versao++; }
